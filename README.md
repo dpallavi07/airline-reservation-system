@@ -21,7 +21,6 @@ A Java Swing desktop application that simulates the complete flight booking and 
 
 ➤ PROJECT DEMO
 
-[Watch Project Demo](project-demo.mp4)
-
+https://github.com/user-attachments/assets/75667567-3326-4a80-b9e8-eae8dce44d90
 
 
