@@ -19,33 +19,7 @@ A Java Swing desktop application that simulates the complete flight booking and 
 - Collections Framework  
 - Java Time API  
 
+➤ PROJECT DEMO
 
 
-PROJECT OUTPUT
 
-Screenshots and demonstration video of the application.
-
-────────────────────────
-
-HOW TO RUN
-
-Requirement: JDK 16 or later
-
-    javac *.java
-    java SkyIndia
-
-────────────────────────
-
-FUTURE SCOPE
-
-➤ Futute 
-MySQL integration using JDBC  
-➤ Admin dashboard  
-➤ Live flight status  
-
-────────────────────────
-
-Developed by Pallavi Dave  
-B.Sc. Information Technology
-
-Note: Flight and booking data is simulated for demonstration purposes.
