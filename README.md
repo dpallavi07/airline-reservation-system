@@ -20,6 +20,7 @@ A Java Swing desktop application that simulates the complete flight booking and 
 - Java Time API  
 
 ➤ PROJECT DEMO
+[Watch Project Demo](project-demo(1).mp4)
 
 
 
