@@ -2454,17 +2454,22 @@ public class SkyIndia extends JFrame {
         ac.add(vbox(insurance, gap(6), redeem), BorderLayout.CENTER);
         addTo(form, ac, 14);
 
+        // ----- promo code + available offers -----
         JTextField promo = field();
         Btn apply = new Btn("Apply code", 2);
-        JLabel promoMsg = lbl("Promo code is optional. Try SKY10, WELCOME500 or INTL2000.", P, 12, MUTED);
+        JLabel promoMsg = lbl("Promo code is optional.", P, 12, MUTED);
         JPanel pin = new JPanel(new BorderLayout(10, 0));
         pin.setOpaque(false);
         pin.add(promo, BorderLayout.CENTER);
         pin.add(apply, BorderLayout.EAST);
+        JPanel offerList = vlist();
+        offerList.setVisible(false);
+        Btn viewOffers = new Btn("View available offers", 4);
         Round pc = new Round(20, CARD).shadow();
         pc.setLayout(new BorderLayout());
         pc.setBorder(new EmptyBorder(18, 22, 18, 22));
-        pc.add(vbox(lbl("PROMO CODE", B, 11, MUTED), gap(8), pin, gap(6), promoMsg));
+        pc.add(vbox(lbl("PROMO CODE", B, 11, MUTED), gap(8), pin, gap(6), promoMsg,
+                gap(10), viewOffers, gap(8), offerList));
         addTo(form, pc, 0);
 
         p.add(vscroll(form), BorderLayout.CENTER);
@@ -2484,11 +2489,56 @@ public class SkyIndia extends JFrame {
             }
             return new int[][]{bags, meals};
         };
-        Supplier<Quote> quote = () -> {
+        java.util.function.Function<String, Quote> quoteFor = code -> {
             int[][] ex = extras.get();
-            return Pricing.quoteTrip(tripLegs, cls, types, tripSeats, ex[0], ex[1], insurance.isSelected(), applied[0], me.email,
+            return Pricing.quoteTrip(tripLegs, cls, types, tripSeats, ex[0], ex[1], insurance.isSelected(), code, me.email,
                     true, fareType, redeem.isSelected());
         };
+        Supplier<Quote> quote = () -> quoteFor.apply(applied[0]);
+
+        Runnable fillOffers = () -> {
+            offerList.removeAll();
+            String[][] offers = {
+                    {"SKY10", "10% off, up to ₹1,500"},
+                    {"WELCOME500", "₹500 off your first booking"},
+                    {"INTL2000", "₹2,000 off international trips of ₹30,000 or more"}};
+            for (String[] offer : offers) {
+                String code = offer[0];
+                Quote q = quoteFor.apply(code);
+                boolean eligible = q.promoOk();
+                boolean isApplied = eligible && code.equalsIgnoreCase(applied[0]);
+                JPanel text = vbox(
+                        flow(FlowLayout.LEFT, 0, pill(code, eligible ? PRIMARY : MUTED)),
+                        gap(3), lbl(offer[1], P, 12, INK),
+                        gap(2), wrap(eligible ? "You save " + inr(q.discount()) : q.promoMsg(), 170, B, 11, eligible ? OK : MUTED));
+                Btn use = new Btn(isApplied ? "Applied" : "Apply", 2);
+                use.setEnabled(eligible && !isApplied);
+                use.addActionListener(e -> { promo.setText(code); apply.doClick(); });
+                JPanel useWrap = new JPanel(new GridBagLayout());
+                useWrap.setOpaque(false);
+                useWrap.add(use);
+                Round row = new Round(14, CARD2).stroke(LINE);
+                row.setLayout(new BorderLayout(10, 0));
+                row.setBorder(new EmptyBorder(10, 12, 10, 12));
+                row.add(text, BorderLayout.CENTER);
+                row.add(useWrap, BorderLayout.EAST);
+                row.setAlignmentX(0f);
+                offerList.add(row);
+                offerList.add(gap(8));
+            }
+            offerList.revalidate();
+            offerList.repaint();
+        };
+        java.util.function.Consumer<Boolean> showOffers = show -> {
+            if (show) fillOffers.run();
+            offerList.setVisible(show);
+            viewOffers.setText(show ? "Hide offers" : "View available offers");
+            offerList.revalidate();
+        };
+        viewOffers.addActionListener(e -> showOffers.accept(!offerList.isVisible()));
+        promo.addFocusListener(new FocusAdapter() {
+            @Override public void focusGained(FocusEvent e) { showOffers.accept(true); }
+        });
 
         Runnable update = () -> {
             Quote q = quote.get();
@@ -2508,6 +2558,7 @@ public class SkyIndia extends JFrame {
                 promoMsg.setText(q.promoMsg());
                 promoMsg.setForeground(q.promoOk() ? OK : DANGER);
             }
+            if (offerList.isVisible()) fillOffers.run();
             rows.revalidate();
             rows.repaint();
         };
@@ -2609,7 +2660,6 @@ public class SkyIndia extends JFrame {
 
         show("checkout", p);
     }
-
     // =========================================================
     // BOARDING PASS (confirmation + e-ticket dialog)
     // =========================================================
